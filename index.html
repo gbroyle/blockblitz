@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block Blitz — Place. Clear. Score.</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tf:    'Boogaloo', cursive;
+    --body:  'Nunito', sans-serif;
+    --gold:  #FFD93D;
+    --panel: rgba(60,0,120,0.45);
+    --border:rgba(180,100,255,0.28);
+    --shadow:0 8px 32px rgba(0,0,0,0.7);
+    --max:   860px;
+  }
+
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; font-size:16px; }
+
+  body {
+    background:linear-gradient(148deg,#0d00ff 0%,#3a0080 35%,#1a0050 65%,#0a002e 100%);
+    background-attachment:fixed;
+    font-family:var(--body);
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.6;
+  }
+
+  /* ════════════════════
+     NAV — full width
+  ════════════════════ */
+  nav {
+    width:100%;
+    position:sticky; top:0; z-index:200;
+    background:rgba(8,0,38,0.88);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(180,100,255,0.22);
+  }
+  .nav-inner {
+    max-width:var(--max);
+    margin:0 auto;
+    padding:13px 28px 0;
+    display:flex; flex-direction:column; align-items:center; gap:0;
+  }
+  .nav-top {
+    width:100%; display:flex; align-items:center;
+    justify-content:center; padding-bottom:10px;
+  }
+  .nav-links {
+    width:100%; display:flex; gap:4px;
+    flex-wrap:wrap; align-items:center;
+    justify-content:center;
+    border-top:1px solid rgba(180,100,255,0.15);
+    padding:8px 0 10px;
+  }
+  .nav-title {
+    display:inline-flex; align-items:center; gap:2px;
+    text-decoration:none; flex-shrink:0;
+    filter:drop-shadow(0 0 8px rgba(180,80,255,0.5))
+           drop-shadow(0 0 18px rgba(255,180,0,0.18));
+  }
+  .nt {
+    font-family:var(--tf); font-size:1.25rem;
+    width:1.55rem; height:1.55rem;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:5px; color:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.28);
+  }
+  .nt-sp { width:5px; }
+  .nt-b1{background:#FF0033;} .nt-l1{background:#FF7700;}
+  .nt-o {background:#FFCC00;} .nt-c {background:#00FF66;}
+  .nt-k {background:#00DDFF;} .nt-b2{background:#2233FF;}
+  .nt-l2{background:#BB00FF;} .nt-i {background:#FF0080;}
+  .nt-t {background:#FF0033;} .nt-z {background:#FF7700;}
+  .nt-bang { font-family:var(--tf); font-size:1.25rem;
+    color:#FFD93D; text-shadow:0 0 10px rgba(255,217,61,0.8); }
+
+  .nav-links { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+  .nav-links a {
+    font-family:var(--tf); font-size:0.95rem; letter-spacing:0.5px;
+    color:rgba(255,255,255,0.72); text-decoration:none;
+    padding:6px 14px; border-radius:22px;
+    border:1px solid transparent;
+    transition:all 0.18s; white-space:nowrap;
+  }
+  .nav-links a:hover {
+    background:rgba(180,100,255,0.18);
+    border-color:rgba(180,100,255,0.35);
+    color:#fff;
+  }
+
+  /* ════════════════════
+     WRAPPER
+  ════════════════════ */
+  .page-wrap { max-width:var(--max); margin:0 auto; padding:0 28px; }
+
+  /* ════════════════════
+     HERO
+  ════════════════════ */
+  .hero {
+    text-align:center;
+    padding:90px 0 70px;
+  }
+  .hero-title-wrap {
+    display:inline-flex; align-items:center; gap:2px;
+    justify-content:center; flex-wrap:nowrap;
+    width:100%; margin-bottom:18px;
+    filter:drop-shadow(0 0 22px rgba(255,0,51,0.4))
+           drop-shadow(0 0 44px rgba(91,95,255,0.3))
+           drop-shadow(0 0 65px rgba(255,180,0,0.18));
+  }
+  .htl {
+    font-family:var(--tf);
+    /* 11 blocks + 1 gap across screen width with padding */
+    font-size:clamp(1.5rem,calc((100vw - 80px) / 13),4.8rem);
+    width:clamp(1.8rem,calc((100vw - 80px) / 11.8),5.6rem);
+    height:clamp(1.7rem,calc((100vw - 80px) / 12.5),5.2rem);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:1; min-width:0;
+    border-radius:10px; color:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.3);
+  }
+  .htl-sp  { width:clamp(3px,0.8vw,8px); flex-shrink:0; }
+  .htl-bang{ font-family:var(--tf);
+    font-size:clamp(1.5rem,calc((100vw - 80px) / 13),4.8rem);
+    color:#FFD93D; text-shadow:0 0 24px rgba(255,217,61,0.9);
+    flex-shrink:0; padding:0 2px; }
+  .htl-b1{background:#FF0033;} .htl-l1{background:#FF7700;}
+  .htl-o {background:#FFCC00;} .htl-c {background:#00FF66;}
+  .htl-k {background:#00DDFF;} .htl-b2{background:#2233FF;}
+  .htl-l2{background:#BB00FF;} .htl-i {background:#FF0080;}
+  .htl-t {background:#FF0033;} .htl-z {background:#FF7700;}
+
+  .hero-tag {
+    font-family:var(--tf); letter-spacing:5px;
+    font-size:clamp(0.85rem,2.5vw,1.1rem);
+    color:rgba(255,217,61,0.9); text-transform:uppercase;
+    margin-bottom:22px;
+    text-shadow:0 0 16px rgba(255,217,61,0.35);
+  }
+  .hero-desc {
+    font-size:clamp(1rem,2vw,1.15rem); line-height:1.85;
+    color:rgba(255,255,255,0.78);
+    max-width:520px; margin:0 auto 40px;
+  }
+
+  /* Store buttons */
+  .hero-btns {
+    display:flex; gap:14px; justify-content:center;
+    flex-wrap:wrap; margin-bottom:64px;
+  }
+  .btn-store {
+    font-family:var(--tf); font-size:1.15rem; letter-spacing:0.5px;
+    padding:14px 36px; border-radius:50px; border:none;
+    cursor:pointer; text-decoration:none; display:inline-flex;
+    align-items:center; gap:8px;
+    transition:transform 0.12s, box-shadow 0.12s;
+  }
+  .btn-store:hover  { transform:translateY(-2px); }
+  .btn-store:active { transform:translateY(1px); }
+  .btn-ios {
+    background:linear-gradient(135deg,#FF0033,#FF5566);
+    color:#fff; box-shadow:0 6px 0 #8a0020, 0 10px 28px rgba(255,0,51,0.4);
+  }
+  .btn-android {
+    background:linear-gradient(135deg,#2233FF,#00DDFF);
+    color:#fff; box-shadow:0 6px 0 #0011aa, 0 10px 28px rgba(34,51,255,0.4);
+  }
+
+  /* Feature grid */
+  .features {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:16px;
+  }
+  .feature-card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px; padding:26px 20px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    transition:transform 0.2s;
+  }
+  .feature-card:hover { transform:translateY(-3px); }
+  .feature-card .icon { font-size:2.4rem; margin-bottom:12px; display:block; }
+  .feature-card h3 {
+    font-family:var(--tf); font-size:1.2rem;
+    color:#FFD93D; margin-bottom:8px;
+  }
+  .feature-card p {
+    font-size:0.9rem; color:rgba(255,255,255,0.7); line-height:1.65;
+  }
+
+  /* ════════════════════
+     SECTION TEMPLATE
+  ════════════════════ */
+  .section {
+    padding:72px 0;
+    border-top:1px solid rgba(180,100,255,0.15);
+  }
+  .section-header { margin-bottom:36px; }
+  .section-header h2 {
+    font-family:var(--tf); font-size:clamp(1.8rem,4vw,2.4rem);
+    color:#FFD93D; letter-spacing:1px; margin-bottom:10px;
+    text-shadow:0 0 22px rgba(255,217,61,0.3);
+  }
+  .accent-bar {
+    width:56px; height:4px; border-radius:2px; margin-bottom:14px;
+    background:linear-gradient(90deg,#FF0033,#BB00FF,#00DDFF);
+  }
+  .section-header p {
+    color:rgba(255,255,255,0.65); font-size:1rem; max-width:560px;
+  }
+
+  /* ════════════════════
+     CARDS / PANELS
+  ════════════════════ */
+  .card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px; padding:28px;
+    box-shadow:var(--shadow);
+  }
+  .card + .card { margin-top:14px; }
+
+  /* FAQ */
+  .faq-q {
+    font-family:var(--tf); font-size:1.05rem;
+    color:#00DDFF; margin-bottom:7px;
+  }
+  .faq-p {
+    color:rgba(255,255,255,0.75); font-size:0.95rem; line-height:1.7;
+  }
+
+  /* ════════════════════
+     SUPPORT FORM
+  ════════════════════ */
+  .form-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    margin-bottom:14px;
+  }
+  @media(max-width:520px){ .form-grid { grid-template-columns:1fr; } }
+  .fg { display:flex; flex-direction:column; gap:7px; }
+  .fg.full { grid-column:1/-1; }
+  .fg label {
+    font-family:var(--tf); font-size:0.9rem;
+    color:#FFD93D; letter-spacing:0.5px;
+  }
+  .fg input, .fg select, .fg textarea {
+    background:rgba(0,0,0,0.3);
+    border:1px solid rgba(180,100,255,0.3);
+    border-radius:10px; padding:12px 16px;
+    color:#fff; font-family:var(--body); font-size:0.95rem;
+    outline:none; width:100%;
+    transition:border-color 0.2s, background 0.2s;
+    appearance:none;
+  }
+  .fg input:focus, .fg textarea:focus {
+    border-color:rgba(180,100,255,0.7);
+    background:rgba(60,0,120,0.3);
+  }
+  .fg select { background:rgba(20,0,60,0.8); cursor:pointer; }
+  .fg textarea { resize:vertical; min-height:130px; }
+  .btn-submit {
+    font-family:var(--tf); font-size:1.15rem; letter-spacing:1px;
+    padding:13px 44px; border-radius:50px; border:none;
+    background:linear-gradient(135deg,#BB00FF,#2233FF);
+    color:#fff; box-shadow:0 6px 0 #6600aa, 0 10px 24px rgba(187,0,255,0.4);
+    cursor:pointer; margin-top:4px;
+    transition:transform 0.12s, box-shadow 0.12s;
+  }
+  .btn-submit:hover  { transform:translateY(-2px); }
+  .btn-submit:active { transform:translateY(2px); box-shadow:0 3px 0 #6600aa; }
+
+  /* ════════════════════
+     PRIVACY
+  ════════════════════ */
+  .policy-date {
+    font-size:0.82rem; color:rgba(255,255,255,0.38);
+    font-style:italic; margin-bottom:24px;
+  }
+  .policy-section { margin-bottom:28px; }
+  .policy-section h3 {
+    font-family:var(--tf); font-size:1.15rem;
+    color:#00DDFF; margin-bottom:9px; letter-spacing:0.5px;
+  }
+  .policy-section p {
+    color:rgba(255,255,255,0.78); font-size:0.95rem; line-height:1.8;
+    margin-bottom:8px;
+  }
+  .policy-section ul {
+    color:rgba(255,255,255,0.72); font-size:0.95rem;
+    line-height:1.85; padding-left:22px; margin-bottom:8px;
+  }
+  .policy-section a { color:#00DDFF; }
+
+  /* ════════════════════
+     FOOTER
+  ════════════════════ */
+  footer {
+    border-top:1px solid rgba(180,100,255,0.15);
+    padding:40px 28px;
+    text-align:center;
+  }
+  .footer-inner { max-width:var(--max); margin:0 auto; }
+  .footer-links {
+    display:flex; gap:8px; justify-content:center;
+    flex-wrap:wrap; margin-bottom:16px;
+  }
+  .footer-links a {
+    font-family:var(--tf); font-size:0.95rem;
+    color:rgba(255,255,255,0.5); text-decoration:none;
+    padding:6px 14px; border-radius:20px;
+    transition:color 0.18s, background 0.18s;
+  }
+  .footer-links a:hover { color:#FFD93D; background:rgba(255,217,61,0.08); }
+  .footer-copy {
+    color:rgba(255,255,255,0.32); font-size:0.85rem; line-height:1.8;
+  }
+  .footer-copy span { color:rgba(255,217,61,0.6); }
+
+  /* ════════════════════
+     RESPONSIVE
+  ════════════════════ */
+  @media(max-width:600px){
+    .page-wrap { padding:0 18px; }
+    .hero { padding:60px 0 50px; }
+    .section { padding:52px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-top">
+      <a class="nav-title" href="#home">
+        <span class="nt nt-b1">B</span><span class="nt nt-l1">L</span><span class="nt nt-o">O</span><span class="nt nt-c">C</span><span class="nt nt-k">K</span>
+        <span class="nt-sp"></span>
+        <span class="nt nt-b2">B</span><span class="nt nt-l2">L</span><span class="nt nt-i">I</span><span class="nt nt-t">T</span><span class="nt nt-z">Z</span><span class="nt-bang">!</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#support">Support</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#terms">Terms</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ════ HERO ════ -->
+  <div class="hero" id="home">
+    <div class="hero-title-wrap">
+      <span class="htl htl-b1">B</span><span class="htl htl-l1">L</span><span class="htl htl-o">O</span><span class="htl htl-c">C</span><span class="htl htl-k">K</span>
+      <span class="htl-sp"></span>
+      <span class="htl htl-b2">B</span><span class="htl htl-l2">L</span><span class="htl htl-i">I</span><span class="htl htl-t">T</span><span class="htl htl-z">Z</span><span class="htl-bang">!</span>
+    </div>
+    <p class="hero-tag">Place · Clear · Score</p>
+    <p class="hero-desc">The satisfying block puzzle game that's easy to learn and impossible to put down. Place pieces, clear lines, chain cascades and beat your best score.</p>
+    <div class="hero-btns">
+      <a href="#" class="btn-store btn-ios">🍎 &nbsp;App Store</a>
+      <a href="#" class="btn-store btn-android">▶ &nbsp;Google Play</a>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <span class="icon">🎮</span>
+        <h3>Intuitive Play</h3>
+        <p>Tap to place, watch blocks fall into position. No timers, no pressure — pure puzzle flow.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🌊</span>
+        <h3>Cascade Clears</h3>
+        <p>Clear a line and watch blocks drop into new combos. Chain reactions score big and feel incredible.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🔥</span>
+        <h3>Daily Streaks</h3>
+        <p>Come back every day to keep your streak alive and track your best score across sessions.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">⚡</span>
+        <h3>Satisfying Sounds</h3>
+        <p>Every block, clear and cascade has its own sound — from a deep click to a cascading rain stick.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SUPPORT ════ -->
+  <div class="section" id="support">
+    <div class="section-header">
+      <div class="accent-bar"></div>
+      <h2>Support</h2>
+      <p>Having an issue or want to share feedback? Check the FAQs below or send us a message and we'll get back to you within 48 hours.</p>
+    </div>
+
+    <!-- FAQ -->
+    <div style="margin-bottom:32px; display:flex; flex-direction:column; gap:12px;">
+      <div class="card">
+        <p class="faq-q">My score didn't save — what happened?</p>
+        <p class="faq-p">Scores are saved locally on your device. Uninstalling the app will remove your saved progress. Cloud sync is planned for a future update.</p>
+      </div>
+      <div class="card">
+        <p class="faq-q">How do I remove ads?</p>
+        <p class="faq-p">Tap "✕ Remove Ads" on the home screen. A one-time purchase permanently removes all ads and supports Block Blitz development.</p>
+      </div>
+      <div class="card">
+        <p class="faq-q">What is Watch to Continue?</p>
+        <p class="faq-p">When your game ends you can optionally watch a short video ad to keep playing from your current board with 3 fresh pieces. Completely optional.</p>
+      </div>
+      <div class="card">
+        <p class="faq-q">Sound isn't working</p>
+        <p class="faq-p">Check the 🔊 toggle in Settings on the home screen. Also ensure your device isn't on silent mode or Do Not Disturb.</p>
+      </div>
+      <div class="card">
+        <p class="faq-q">How does the daily streak work?</p>
+        <p class="faq-p">Play at least one game every day to keep your streak going. Miss a day and it resets to 1. Streaks are tracked locally on your device.</p>
+      </div>
+    </div>
+
+    <!-- Contact form -->
+    <div class="card">
+      <h3 style="font-family:var(--tf);font-size:1.3rem;color:#FFD93D;margin-bottom:6px;">Contact Us</h3>
+      <p style="color:rgba(255,255,255,0.65);font-size:0.95rem;margin-bottom:22px;">Can't find the answer above? Fill in the form and we'll be in touch.</p>
+      <div class="form-grid">
+        <div class="fg">
+          <label>Your Name</label>
+          <input type="text" placeholder="e.g. Alex Smith">
+        </div>
+        <div class="fg">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="fg">
+          <label>Device</label>
+          <select>
+            <option>iPhone / iPad</option>
+            <option>Android</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Topic</label>
+          <select>
+            <option>Bug Report</option>
+            <option>Score / Progress Issue</option>
+            <option>Purchases &amp; Ads</option>
+            <option>Feedback / Suggestion</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg full">
+          <label>Message</label>
+          <textarea placeholder="Tell us what's happening..."></textarea>
+        </div>
+      </div>
+      <button class="btn-submit">Send Message</button>
+    </div>
+  </div>
+
+  <!-- ════ PRIVACY ════ -->
+  <div class="section" id="privacy">
+    <div class="section-header">
+      <div class="accent-bar"></div>
+      <h2>Privacy Policy</h2>
+      <p>Your privacy matters. This page explains what data Block Blitz collects and how it is used.</p>
+    </div>
+
+    <div class="card">
+      <p class="policy-date">Last updated: May 2026</p>
+
+      <div class="policy-section">
+        <h3>1. Who We Are</h3>
+        <p>Block Blitz is an independent mobile game available on iOS and Android. For any questions about this policy, please use the Support form above.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>2. Data We Collect</h3>
+        <p>Block Blitz stores the following data <strong>locally on your device only</strong> using local storage:</p>
+        <ul>
+          <li>Your best score and total lines cleared</li>
+          <li>Your daily streak and last played date</li>
+          <li>Your sound and haptics preferences</li>
+          <li>Whether you have removed ads</li>
+          <li>A game count used for ad frequency</li>
+        </ul>
+        <p>This data never leaves your device and is not transmitted to any server.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>3. Advertising (Google AdMob)</h3>
+        <p>Block Blitz uses Google AdMob to display advertisements. AdMob may collect and process data to serve personalised ads, including:</p>
+        <ul>
+          <li>Device identifiers (e.g. Advertising ID)</li>
+          <li>IP address and approximate location</li>
+          <li>Device type, OS version and app usage data</li>
+        </ul>
+        <p>This is handled by Google under their own privacy policy: <a href="https://policies.google.com/privacy" target="_blank">policies.google.com/privacy</a></p>
+        <p>Purchasing "Remove Ads" deactivates all advertising SDKs for your sessions.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>4. In-App Purchases</h3>
+        <p>The "Remove Ads" purchase is processed entirely by Apple or Google. We do not receive or store any payment information.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>5. Children's Privacy</h3>
+        <p>Block Blitz is not directed at children under 13. We do not knowingly collect personal data from children. If you believe a child has provided personal information through our app please contact us immediately.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>6. Data Deletion</h3>
+        <p>All locally stored data can be deleted by uninstalling the app. Since no personal data is stored on our servers there is nothing further to request deletion of.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>7. Your Rights</h3>
+        <p>Depending on your location you may have rights under GDPR (UK/EU) or CCPA (California), including access, correction or deletion of personal data. Since we hold no personal data on our servers, these rights apply primarily to data held by Google AdMob, manageable through your device's ad settings.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>8. Policy Changes</h3>
+        <p>We may update this policy periodically. The latest version will always be available at this URL. Continued use of the app constitutes acceptance of any updates.</p>
+      </div>
+
+      <div class="policy-section" style="margin-bottom:0">
+        <h3>9. Contact</h3>
+        <p>For privacy-related questions please use the Support form on this page. We aim to respond within 5 business days.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TERMS OF SERVICE ════ -->
+  <div class="section" id="terms">
+    <div class="section-header">
+      <div class="accent-bar"></div>
+      <h2>Terms of Service</h2>
+      <p>By downloading or playing Block Blitz you agree to these terms. Please read them carefully.</p>
+    </div>
+
+    <div class="card">
+      <p class="policy-date">Last updated: May 2026</p>
+
+      <div class="policy-section">
+        <h3>1. Acceptance of Terms</h3>
+        <p>By downloading, installing or playing Block Blitz ("the App") you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the App.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>2. Use of the App</h3>
+        <p>Block Blitz is provided for personal, non-commercial entertainment purposes only. You agree not to:</p>
+        <ul>
+          <li>Reverse engineer, decompile or modify the App</li>
+          <li>Use cheats, exploits or automated tools to manipulate gameplay</li>
+          <li>Use the App for any unlawful purpose</li>
+          <li>Attempt to gain unauthorised access to any part of the App</li>
+        </ul>
+      </div>
+
+      <div class="policy-section">
+        <h3>3. In-App Purchases</h3>
+        <p>Block Blitz offers a one-time "Remove Ads" purchase. All purchases are processed by Apple (App Store) or Google (Play Store) and are subject to their respective terms. All purchases are final and non-refundable except where required by applicable law. Refund requests should be directed to Apple or Google directly.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>4. Advertising</h3>
+        <p>The free version of Block Blitz displays advertisements served by Google AdMob. By using the free version you consent to the display of these advertisements. Purchasing "Remove Ads" removes all advertising from the App.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>5. Intellectual Property</h3>
+        <p>All content within Block Blitz — including but not limited to the game design, graphics, sounds, animations, code and the Block Blitz name — is the property of the developer and is protected by applicable intellectual property laws. You may not reproduce, distribute or create derivative works without express written permission.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>6. Disclaimer of Warranties</h3>
+        <p>Block Blitz is provided "as is" without warranties of any kind, express or implied. We do not warrant that the App will be uninterrupted, error-free or free of viruses. Your use of the App is at your own risk.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>7. Limitation of Liability</h3>
+        <p>To the fullest extent permitted by law, we shall not be liable for any indirect, incidental, special or consequential damages arising from your use of the App, including but not limited to loss of data or device damage.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>8. Children</h3>
+        <p>Block Blitz is not directed at children under 13. If you are under 13 please obtain parental consent before downloading or playing the App.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>9. Changes to Terms</h3>
+        <p>We reserve the right to update these Terms of Service at any time. The latest version will always be available at this URL. Continued use of the App following any changes constitutes your acceptance of the new terms.</p>
+      </div>
+
+      <div class="policy-section">
+        <h3>10. Governing Law</h3>
+        <p>These Terms of Service are governed by and construed in accordance with the laws of England and Wales. Any disputes shall be subject to the exclusive jurisdiction of the courts of England and Wales.</p>
+      </div>
+
+      <div class="policy-section" style="margin-bottom:0">
+        <h3>11. Contact</h3>
+        <p>For any questions regarding these Terms of Service please use the Support form on this page. We aim to respond within 5 business days.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page-wrap -->
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#support">Support</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms of Service</a>
+    </div>
+    <p class="footer-copy">© 2026 Block Blitz. All rights reserved.<br>
+    Made with <span>⚡</span> and a lot of cascades.</p>
+  </div>
+</footer>
+
+</body>
+</html>
